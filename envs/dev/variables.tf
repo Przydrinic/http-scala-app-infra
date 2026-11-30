@@ -1,6 +1,6 @@
 variable "aws_region" {
   type    = string
-  default = "eu-central-1"
+  default = "eu-north-1"
 }
 
 variable "project" {
@@ -69,4 +69,10 @@ variable "max_count" {
 variable "use_fargate_spot" {
   type    = bool
   default = true
+}
+
+variable "aws_account_id" {
+  description = "The only AWS account Terraform is allowed to operate on (guards against applying with the wrong credentials)."
+  type        = string
+  default     = "023439859546"
 }

@@ -101,7 +101,7 @@ curl "$(terraform -chdir=envs/dev output -raw app_url)/api/info/8.8.8.8"
   Then point a DNS record at the ALB.
 * **Run tests offline:** `cd envs/dev && terraform init -backend=false && terraform test`
 
-## Cost (eu-central-1, rough)
+## Cost (eu-north-1, rough)
 
 | Item | ~USD / month |
 |---|---|

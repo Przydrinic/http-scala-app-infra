@@ -3,19 +3,19 @@
 mock_provider "aws" {
   mock_data "aws_availability_zones" {
     defaults = {
-      names = ["eu-central-1a", "eu-central-1b", "eu-central-1c"]
+      names = ["eu-north-1a", "eu-north-1b", "eu-north-1c"]
     }
   }
 
   mock_data "aws_region" {
     defaults = {
-      region = "eu-central-1"
+      region = "eu-north-1"
     }
   }
 
   mock_data "aws_iam_openid_connect_provider" {
     defaults = {
-      arn = "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com"
+      arn = "arn:aws:iam::023439859546:oidc-provider/token.actions.githubusercontent.com"
     }
   }
 
@@ -27,69 +27,69 @@ mock_provider "aws" {
 
   mock_resource "aws_ssm_parameter" {
     defaults = {
-      arn            = "arn:aws:ssm:eu-central-1:123456789012:parameter/http-scala-app-dev/image-tag"
+      arn            = "arn:aws:ssm:eu-north-1:023439859546:parameter/http-scala-app-dev/image-tag"
       insecure_value = "bootstrap"
     }
   }
 
   mock_resource "aws_ecr_repository" {
     defaults = {
-      arn            = "arn:aws:ecr:eu-central-1:123456789012:repository/http-scala-app-dev"
-      repository_url = "123456789012.dkr.ecr.eu-central-1.amazonaws.com/http-scala-app-dev"
+      arn            = "arn:aws:ecr:eu-north-1:023439859546:repository/http-scala-app-dev"
+      repository_url = "023439859546.dkr.ecr.eu-north-1.amazonaws.com/http-scala-app-dev"
     }
   }
 
   mock_resource "aws_iam_role" {
     defaults = {
-      arn = "arn:aws:iam::123456789012:role/mock"
+      arn = "arn:aws:iam::023439859546:role/mock"
     }
   }
 
   mock_resource "aws_cloudwatch_log_group" {
     defaults = {
-      arn = "arn:aws:logs:eu-central-1:123456789012:log-group:mock"
+      arn = "arn:aws:logs:eu-north-1:023439859546:log-group:mock"
     }
   }
   mock_resource "aws_lb" {
     defaults = {
-      arn      = "arn:aws:elasticloadbalancing:eu-central-1:123456789012:loadbalancer/app/mock/0123456789abcdef"
-      dns_name = "http-scala-app-dev-123.eu-central-1.elb.amazonaws.com"
+      arn      = "arn:aws:elasticloadbalancing:eu-north-1:023439859546:loadbalancer/app/mock/0123456789abcdef"
+      dns_name = "http-scala-app-dev-123.eu-north-1.elb.amazonaws.com"
     }
   }
 
   mock_resource "aws_lb_target_group" {
     defaults = {
-      arn = "arn:aws:elasticloadbalancing:eu-central-1:123456789012:targetgroup/mock/0123456789abcdef"
+      arn = "arn:aws:elasticloadbalancing:eu-north-1:023439859546:targetgroup/mock/0123456789abcdef"
     }
   }
 
   mock_resource "aws_lb_listener" {
     defaults = {
-      arn = "arn:aws:elasticloadbalancing:eu-central-1:123456789012:listener/app/mock/0123456789abcdef/0123456789abcdef"
+      arn = "arn:aws:elasticloadbalancing:eu-north-1:023439859546:listener/app/mock/0123456789abcdef/0123456789abcdef"
     }
   }
 
   mock_resource "aws_ecs_cluster" {
     defaults = {
-      arn = "arn:aws:ecs:eu-central-1:123456789012:cluster/http-scala-app-dev"
+      arn = "arn:aws:ecs:eu-north-1:023439859546:cluster/http-scala-app-dev"
     }
   }
 
   mock_resource "aws_ecs_service" {
     defaults = {
-      id = "arn:aws:ecs:eu-central-1:123456789012:service/http-scala-app-dev/http-scala-app-dev"
+      id = "arn:aws:ecs:eu-north-1:023439859546:service/http-scala-app-dev/http-scala-app-dev"
     }
   }
 
   mock_resource "aws_ecs_task_definition" {
     defaults = {
-      arn = "arn:aws:ecs:eu-central-1:123456789012:task-definition/http-scala-app-dev:1"
+      arn = "arn:aws:ecs:eu-north-1:023439859546:task-definition/http-scala-app-dev:1"
     }
   }
 
   mock_resource "aws_iam_openid_connect_provider" {
     defaults = {
-      arn = "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com"
+      arn = "arn:aws:iam::023439859546:oidc-provider/token.actions.githubusercontent.com"
     }
   }
 }
@@ -119,7 +119,7 @@ run "task_definition_wiring" {
   assert {
     condition = (
       jsondecode(module.service.task_definition_container_definitions)[0].image
-      == "123456789012.dkr.ecr.eu-central-1.amazonaws.com/http-scala-app-dev:bootstrap"
+      == "023439859546.dkr.ecr.eu-north-1.amazonaws.com/http-scala-app-dev:bootstrap"
     )
     error_message = "App image must be <ecr repo>:<tag from SSM>."
   }
@@ -145,7 +145,7 @@ run "https_when_certificate_given" {
   command = apply
 
   variables {
-    certificate_arn = "arn:aws:acm:eu-central-1:123456789012:certificate/abc"
+    certificate_arn = "arn:aws:acm:eu-north-1:023439859546:certificate/abc"
   }
 
   assert {
