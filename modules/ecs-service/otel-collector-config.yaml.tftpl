@@ -1,0 +1,66 @@
+# AWS Distro for OpenTelemetry collector, running as a sidecar in the task.
+#  - receives OTLP traces from the Java agent in the app container -> AWS X-Ray
+#  - scrapes the app's Prometheus /metrics endpoint -> CloudWatch (EMF)
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+  prometheus:
+    config:
+      scrape_configs:
+        - job_name: ${service_name}
+          scrape_interval: 30s
+          metrics_path: /metrics
+          static_configs:
+            - targets: ["localhost:${app_port}"]
+              labels:
+                service: ${service_name}
+
+processors:
+  batch:
+    timeout: 10s
+  resourcedetection:
+    detectors: [env, ecs]
+    timeout: 5s
+    override: false
+
+exporters:
+  awsxray:
+    region: ${region}
+  awsemf:
+    region: ${region}
+    namespace: ${metrics_namespace}
+    log_group_name: ${metrics_log_group}
+    log_stream_name: "{TaskId}"
+    dimension_rollup_option: NoDimensionRollup
+    # Only these become (billable) CloudWatch metrics; everything else stays in the EMF log group.
+    metric_declarations:
+      - dimensions: [[service, status]]
+        metric_name_selectors:
+          - "^http4s_server_request_count_total$"
+      - dimensions: [[service]]
+        metric_name_selectors:
+          - "^http4s_server_active_request_count$"
+          - "^http4s_server_response_duration_seconds_(sum|count)$"
+      - dimensions: [[service, area]]
+        metric_name_selectors:
+          - "^jvm_memory_bytes_used$"
+
+service:
+  extensions: [health_check]
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [resourcedetection, batch]
+      exporters: [awsxray]
+    metrics:
+      receivers: [prometheus]
+      processors: [batch]
+      exporters: [awsemf]
